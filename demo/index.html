@@ -34,6 +34,7 @@ let ru=location.hash==='#ru',c=0,i=0,timer=null;
 const tr=(a,b)=>ru?b:a;
 const tracks=()=>data.cases[c].tracks;
 const length=()=>Math.max(...tracks().map(t=>t.path.length));
+const frameSrc=id=>'frames/'+String(id).padStart(3,'0')+'.png';
 const L1=p=>p.reduce((s,x)=>s+Math.abs(x),0);
 const names=[['Two exact stops','Две точные остановки'],['Neighbor checks','Проверка соседей'],['Synthetic margin','Синтетический край'],['One step too far','Один лишний шаг'],['PPO wins','Победа PPO']];
 const explanations=[
@@ -66,7 +67,7 @@ function draw(){
   const field=(title,value)=>'<div><small>'+title+'</small><b>'+value+'</b></div>';
   if(!panel.querySelector('img'))panel.innerHTML='<div class="meta"><h2 style="color:'+col+'">'+(k?'PPO · ONNX':'Physics + Original')+'</h2><span></span></div><figure><div class="photo"><img alt="SEM"><div></div></div><aside></aside></figure><div class="meta"></div><div class="graph"></div>';
   let b=panel.querySelector('span');b.textContent=state;b.className='status '+badge;
-  const img=panel.querySelector('img');if(img.dataset.num!=e.img){img.src='frames/'+String(e.img).padStart(3,'0')+'.png';img.dataset.num=e.img}
+  const img=panel.querySelector('img');if(img.dataset.num!=e.img){img.src=frameSrc(e.img);img.dataset.num=e.img}
   const o=panel.querySelector('.photo div');o.textContent=e.real?tr('Recorded','Снято'):tr('Synthetic','Синтез');o.className=e.real?'origin':'origin syn';
   panel.querySelector('aside').innerHTML=field(tr('Images','Снимки'),j+1)+field(tr('Focus Z','Фокус Z'),p[0])+field(tr('Stig X','Стигм. X'),p[1])+field(tr('Stig Y','Стигм. Y'),p[2])+field('L1',L1(p));
   panel.querySelectorAll('.meta')[1].innerHTML=tr('From start','От старта')+' <b>('+current.join(', ')+')</b> <span>'+tr('Distance','Расстояние')+' ↓</span>';
@@ -78,11 +79,32 @@ function draw(){
 function choices(){$('case').innerHTML=data.cases.map((d,k)=>'<option value="'+k+'">'+tr('Volume ','Том ')+d.v+'  /  '+tr(...names[k])+'</option>').join('');draw()}
 function stop(){clearInterval(timer);timer=null}
 function seek(j){stop();i=Math.max(0,Math.min(length()-1,j));draw()}
-function play(){if(timer){stop()}else{if(i===length()-1)i=0;timer=setInterval(()=>{if(++i===length()-1)stop();draw()},+$('speed').value)}draw()}
+function preloadNext(){
+ return tracks().filter(t=>i+1<t.path.length).map(t=>{
+  const img=new Image();
+  img.src=frameSrc(t.path[i+1].img);
+  return img;
+ });
+}
+function play(){
+ if(timer){stop();draw();return}
+ if(i===length()-1)i=0;
+ // Buffer one step so the graphs and photos advance together on slow connections.
+ let next=preloadNext();
+ timer=setInterval(()=>{
+  if(document.hidden||next.some(img=>!img.complete)||[...document.images].some(img=>!img.complete))return;
+  i++;
+  if(i===length()-1)stop();
+  else next=preloadNext();
+  draw();
+ },+$('speed').value);
+ draw();
+}
 $('language').onclick=()=>{ru=!ru;choices()};$('case').onchange=e=>{c=+e.target.value;seek(0)};$('go').onclick=play;
 $('pos').oninput=e=>seek(+e.target.value-1);$('prev').onclick=()=>seek(i-1);$('next').onclick=()=>seek(i+1);
 $('speed').onchange=()=>{if(timer){stop();play()}};
 document.querySelector('.panels').onclick=e=>{const svg=e.target.closest('svg');if(!svg)return;const r=svg.getBoundingClientRect();seek(Math.round(((e.clientX-r.left)*454/r.width-12)*(length()-1)/430))};
 document.onkeydown=e=>{if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight')seek(i+1);if(e.key==='ArrowLeft')seek(i-1);if(e.code==='Space'){e.preventDefault();play()}};
 choices();
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)play();
 </script></body></html>

@@ -2,7 +2,9 @@
 
 A closed-loop controller for a simulated scanning electron microscope. It gets one grayscale image at a time and must decide **where to move next and when to stop**. Each new image costs one action, including a return to a previous setting.
 
-![A recorded search on volume 32. The controller reaches the expert setting on image 8, probes four neighbors and returns on image 13.](docs/search.png)
+**[Watch the interactive demo](https://nirmhoss.github.io/sem-autofocus/demo/)** · [Explore the benchmark report](https://nirmhoss.github.io/sem-autofocus/demo/report.html) · [Download model weights (1.01 GiB ZIP)](https://github.com/Nirmhoss/sem-autofocus/releases/download/1.0.0/sem-autofocus-weights-v1.zip)
+
+[![A recorded search on volume 32. The controller reaches the expert setting on image 8, probes four neighbors and returns on image 13.](docs/search.png)](https://nirmhoss.github.io/sem-autofocus/demo/)
 
 *One search from the date split. The graph shows Manhattan distance in grid steps. Only the evaluator can see this distance. Micrographs from [SEM-FASTGym V1.0, Zhang et al.](NOTICE.md).*
 
@@ -10,9 +12,15 @@ A closed-loop controller for a simulated scanning electron microscope. It gets o
 
 [Method and limits](docs/protocol.md) · [Results by volume](results/by_volume.csv) · [Run the controller](docs/reproduce.md) · [Attribution](NOTICE.md)
 
-## Try it locally
+## Replay a search
 
-Download the repository, extract it and open **[`demo/index.html`](demo/index.html)** in a browser. Keep the `frames` folder next to it. The offline viewer replays five paired searches, including a miss where the baseline wins. Use the arrow keys to step through the images. Open [`demo/report.html`](demo/report.html) to compare methods and sort volumes by difficulty.
+Open [the viewer (`demo/index.html`)](https://nirmhoss.github.io/sem-autofocus/demo/) to compare Physics + Original and the released PPO side by side in five recorded searches. The first example plays once when you open the page. If your device is set to reduce motion, press **Play** to start. Pause or use the arrow keys to inspect individual frames.
+
+Open [the report (`demo/report.html`)](https://nirmhoss.github.io/sem-autofocus/demo/report.html) to compare methods and sort volumes by difficulty.
+
+**Offline viewing.** Extract the repository and open either HTML file in a browser. Keep the `frames` folder next to the files. Both pages work without the model weights or dataset.
+
+## Reproduce the results
 
 To check the numbers from the recorded trajectories, run this from the repository root with Python 3.12. It uses only the standard library.
 
@@ -20,7 +28,7 @@ To check the numbers from the recorded trajectories, run this from the repositor
 python -m evaluation.analyse
 ```
 
-This checks the splits, image accounting, final positions and summary tables. For a new search on raw micrographs, follow the [inference instructions](docs/reproduce.md). Model weights and the full dataset are separate downloads.
+This checks the splits, image accounting, final positions and summary tables. For a new search on raw micrographs, download the [model weights from release 1.0.0](https://github.com/Nirmhoss/sem-autofocus/releases/tag/1.0.0) and the [SEM-FASTGym V1.0 dataset](https://doi.org/10.5281/zenodo.25042491), then follow the [inference instructions](docs/reproduce.md).
 
 ## How it works
 
