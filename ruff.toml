@@ -1,0 +1,11 @@
+target-version = "py312"
+line-length = 100
+extend-exclude = ["vendor", "physics_original_sem/hybrid.py"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[lint.per-file-ignores]
+# Set BLAS thread limits and the pinned vendor import path before loading numerical libraries.
+"run.py" = ["E402"]
+"evaluation/benchmark.py" = ["E402"]

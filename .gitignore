@@ -1,0 +1,21 @@
+# Local experiments and external assets
+/weights/
+/data/
+/reproduced/
+*.npz
+*.pt
+*.pkl
+*.zip
+*.log
+.env
+.env.*
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

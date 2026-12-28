@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Physics + Original | SEM-FASTGym results</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#152735;font:16px/1.53 'Segoe UI',system-ui,sans-serif}
+main{width:min(1120px,94%);margin:0 auto 60px}header{background:#10232f;color:#fff;padding:32px 0 42px}header main{margin-bottom:0}
+h1{font-size:clamp(34px,5vw,62px);line-height:1.04;letter-spacing:-.043em;font-weight:650;margin:20px 0 12px}
+h2{font-size:25px;margin:34px 0 9px;letter-spacing:-.02em}h3{font-size:17px;margin:0 0 7px}
+p{margin:8px 0 14px;max-width:92ch}.lead{font-size:18px;color:#c1d9e3;max-width:800px}
+nav,.controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav{font:13px Consolas,monospace;letter-spacing:.07em;color:#91c8d1}a{color:#006457}
+nav a{font:600 15px system-ui;color:#08282b;background:#89eed8;border-radius:8px;padding:10px 18px;text-decoration:none}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.tile,.box{background:#fff;border:1px solid #d5e0e5;border-radius:12px;overflow:auto}
+.tile{padding:17px 18px}.tile b{font-size:clamp(24px,3vw,34px);display:block;letter-spacing:-.035em;color:#046b60}
+label,button,select{font:600 14px system-ui}select,button{padding:9px;border-radius:7px;border:1px solid #b6c8d1;background:white;color:#1c384b;cursor:pointer}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 15px;border-bottom:1px solid #e8edef}
+th{font-size:13px;color:#465f6e;background:#e8eff2}
+th:first-child,td:first-child{text-align:left}tbody tr:first-child td{font-weight:650;background:#e4f6ef}
+#detail tbody tr:first-child td{font-weight:400;background:none}
+#detail tr:nth-child(even){background:#f8fafb}td em{display:inline-block;width:90px;background:#dce7eb;height:7px;border-radius:4px;text-align:left;overflow:hidden;margin-right:8px}
+td i{display:block;height:7px}.extra td{border-top:2px solid #7991a1}
+small,.hint{color:#476171;font-size:14px}.controls{margin-top:22px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.cols>div{padding:17px;background:#fff;border:1px solid #dbe5e8;border-radius:10px}
+.focus{border-left:4px solid #0b8172;background:#e0f1ed;padding:14px 19px;margin:14px 0}
+@media(max-width:720px){.cards{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.tile{padding:12px}th,td{padding:8px}header{padding:18px 0}}
+@media print{body{background:white}nav a,button{display:none}.box{overflow:visible}th,td{padding:4px;font-size:10px}h2{break-after:avoid}.tile,.cols{break-inside:avoid}header{padding:5px 0;background:white;color:#15304a}.lead,nav{color:#48606d}}
+</style></head>
+<body><header><main><nav>SEM AUTOFOCUS &nbsp; / &nbsp; EVALUATION <a href="index.html">Watch five searches &nbsp; ▶</a></nav>
+<h1>Physics + Original</h1>
+<div class="lead">Closed-loop autofocus and astigmatism correction. Three controlled measurements estimate a correction in Z, X and Y. Subsequent images verify the best setting before STOP.</div></main></header>
+<main><div class="controls"><label>Evaluation &nbsp; <select id="protocol"><option value="cv">Five folds · 40 volumes</option><option value="vol">Date holdout · 9 volumes</option></select></label><button onclick="window.print()">Print report</button></div>
+<div class="cards" id="cards"></div><p class="hint" id="design"></p>
+<h2>How much does one search cost?</h2>
+<p id="lead"></p><div class="box"><table><thead><tr><th>Controller</th><th>Limit</th><th>Exact stops</th><th>Success</th><th>Images</th><th>Wrong STOP</th><th>Limit hit</th><th>Exit</th></tr></thead><tbody id="main"></tbody></table></div>
+<p class="hint">All starts count, including failures. “Limit hit” means the policy requested another frame after using its budget. The last row is a separate 50-action sensitivity test. Classical settings are fixed examples from the authors’ grid. No hyperparameter search was performed.</p>
+<div class="focus" id="pair"></div>
+<h2>Where the images go</h2><div class="cols"><div><h3>Navigation</h3><div id="nav"></div></div><div><h3>Verification</h3><div id="ver"></div></div></div>
+<h2>Does performance transfer?</h2>
+<p>Performance varies substantially by volume. In cross-validation, volumes 14, 21 and 16 account for 1,746 of the 2,350 failures. The nine later volumes were easier for this controller. Their grouping by physical specimen is unknown.</p>
+<div class="box"><table><thead><tr><th>Split</th><th>Starts</th><th>Success</th><th>Images</th><th>PPO 20</th><th>PPO 50</th></tr></thead><tbody id="folds"></tbody></table></div>
+<div class="controls"><h3>Results by volume</h3><label>Sort by &nbsp;<select id="order"><option value="accuracy">Lowest exact success</option><option value="v">Volume number</option><option value="images">Fewest images</option></select></label></div>
+<div class="box" id="detail"><table><thead><tr><th>Volume</th><th>Starts</th><th>Physics + Original</th><th>Images</th><th>PPO 20</th><th>Images</th><th>PPO 50</th><th>Images</th></tr></thead><tbody id="by"></tbody></table></div>
+<h2>What the comparison measures</h2>
+<div class="cols"><div><h3>Same initial condition</h3>Each controller starts on the same recorded 388 × 388 image. Reset costs one acquisition, a valid move costs one and STOP is free. Returning to an earlier setting costs an image. An exit beyond margin 2 costs an action but supplies no image. A correct STOP must match the expert position on all three axes.</div>
+<div><h3>Different action spaces</h3>Physics + Original uses the direct SEMSimulator interface with joint integer moves. The released PPO uses one axis per move, ±1 or ±2, and was trained on all 40 volumes. Our split-specific checkpoints exclude the evaluated volumes. The comparison measures complete controllers in deployment mode.</div>
+<div><h3>Retrospective evidence</h3>All volumes have been explored during development. Date and CV results overlap and must not be pooled. The dataset covers 10 specimens, but their volume mapping is unavailable. Generalization to unseen materials remains untested. Intervals use 10,000 paired volume resamples, seed 42.</div>
+<div><h3>Frozen controller</h3>The first three images measure how spectral power changes with focus. A tree ensemble proposes a three-axis correction. Hybrid20 navigates from there, and the PAIR stopping policy can request a final check before committing. The same weights are used for every starting position within a split.</div></div>
+<p class="hint">SEM-FASTGym V1.0 · Zhang et al. · <a href="https://github.com/zzy-kevin/SEM-FASTGym">Original code</a> · <a href="https://doi.org/10.5281/zenodo.25042491">Dataset</a> · <a href="../results/summary.csv">Summary CSV</a> · <a href="../results/by_volume.csv">Volumes CSV</a></p>
+</main><script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const fmt=(x,n=0)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n});
+const pc=x=>fmt(100*x,2)+'%';
+const labels={physics:'Physics + Original',onnx:'Released PPO · ONNX',sweep2:'Coordinate sweep ±2',sweep1:'Coordinate sweep ±1',hill:'Hill climbing',quadratic:'Quadratic line search',random:'Random sampling',simplex:'Nelder–Mead',start:'Stop at start',ppo50:'PPO · extended budget'};
+const cell=x=>'<td>'+x+'</td>';
+const scale=(x,color)=>'<em><i style="width:'+(100*x)+'%;background:'+color+'"></i></em>'+pc(x);
+function render(){
+ const tag=$('protocol').value;const filtered=data.summary.filter(r=>r.tag===tag);const row=k=>filtered.find(r=>r.method===k);
+ const a=row('physics'),p=row('onnx'),z=row('ppo50');
+ $('cards').innerHTML=[[pc(a.accuracy),'Exact STOP'],[fmt(a.images,2),'Images per search'],[pc(p.saved/p.paid),'Fewer images vs PPO 20'],[fmt(a.n),'Paired starts']].map(([x,y])=>'<div class="tile"><b>'+x+'</b><small>'+y+'</small></div>').join('');
+ $('design').textContent=tag==='cv'?'Each volume is evaluated once with weights fitted on the other 32 volumes of its split. Every recorded point is used as a start.':'Training uses volumes 1–31. Evaluation uses the nine volumes from the final acquisition date. Volume holdout only.';
+ $('lead').textContent='At the same 20-action limit, our controller saved '+fmt(p.saved)+' images and produced '+fmt(a.success-p.success)+' additional exact stops. Equal volume weighting gives '+pc(a.macro)+' versus '+pc(p.macro)+' for released PPO.';
+ $('main').innerHTML=Object.keys(labels).map(k=>{let r=row(k);return '<tr class="'+(k==='ppo50'?'extra':'')+'">'+[labels[k],k==='ppo50'?50:20,fmt(r.success),pc(r.accuracy),fmt(r.images,3),fmt(r.wrong_stop),fmt(r.truncated),fmt(r.left_area)].map(cell).join('')+'</tr>'}).join('');
+ $('pair').textContent='Paired results versus PPO 20 — '+fmt(p.gains)+' wins, '+fmt(p.losses)+' losses. Both succeeded on '+fmt(p.both)+' starts, where the mean saving was '+fmt(p.paired_saving,2)+' images. The descriptive 95% interval across volumes is '+fmt(p.saved_lo,2)+' to '+fmt(p.saved_hi,2)+' images saved per start. Against PPO 50, the accuracy difference is '+fmt(100*(a.accuracy-z.accuracy),2)+' pp (interval '+fmt(z.delta_pp_low,2)+' to '+fmt(z.delta_pp_high,2)+' pp).';
+ $('nav').textContent='The controller visited the expert point on '+fmt(a.visited)+' starts. Of '+fmt(a.n-a.success)+' failures, '+fmt(a.n-a.visited)+' never reached the target. '+fmt(a.synthetic)+' searches used at least one synthesized frame beyond the recorded grid.';
+ $('ver').textContent='On successful searches, the first hit came at image '+fmt(a.first_if_ok,2)+' on average. Another '+fmt(a.when_ok-a.first_if_ok,2)+' images followed, including any return. Across all searches, '+fmt(a.return_end)+' final acquisitions revisited a measured point.';
+ $('folds').innerHTML=data.folds.filter(r=>r.method==='physics'&&r.split.startsWith(tag)).sort((a,b)=>a.split.localeCompare(b.split)).map(r=>'<tr>'+[r.split,fmt(r.n),pc(r.accuracy),fmt(r.images,2),...['onnx','ppo50'].map(k=>pc(data.folds.find(t=>t.split===r.split&&t.method===k).accuracy))].map(cell).join('')+'</tr>').join('');
+ let vols=data.volumes.filter(r=>r.tag===tag);const col=$('order').value;
+ $('by').innerHTML=vols.filter(r=>r.method==='physics').sort((a,b)=>a[col]-b[col]||a.v-b.v).map(r=>{let list=['physics','onnx','ppo50'].map(k=>vols.find(v=>v.v===r.v&&v.method===k));return '<tr>'+cell(r.v)+cell(fmt(r.n))+list.map((x,j)=>cell(scale(x.accuracy,['#0f8176','#bf651f','#7a7889'][j]))+cell(fmt(x.images,2))).join('')+'</tr>'}).join('')
+}
+$('protocol').onchange=$('order').onchange=render;render()
+</script></body></html>

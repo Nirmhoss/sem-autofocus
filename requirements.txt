@@ -1,0 +1,6 @@
+numpy==2.5.5
+scipy==1.18.1
+opencv-python==5.1.0.95
+PyYAML==6.0.5
+gymnasium==1.4.0
+onnxruntime==1.32.0

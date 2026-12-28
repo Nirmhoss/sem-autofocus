@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.gz binary
+*.png binary
+*.onnx binary
+vendor/** -text whitespace=cr-at-eol linguist-vendored
+results/** linguist-generated
+demo/frames/** linguist-generated
+demo/report.html linguist-generated
+physics_original_sem/hybrid.py linguist-generated
